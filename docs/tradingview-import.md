@@ -148,7 +148,7 @@ most of its drawings were made on.
 
 - **Symbols** (`service::tradingview::matcher`): the same market on its own exchange, else the same
   base **and quote** on another (badge "Other exchange"). Only an exact name matches. Binance's, Bybit's and
-  Bitget's perpetuals (`BINANCE:BTCUSDT.P`, `BYBIT:BTCUSDT.P`, `BITGET:BTCUSDT.P`) match as themselves and nothing stands in for one;
+  Bitget's perpetuals (`BINANCE:BTCUSDT.P`, `BYBIT:BTCUSDT.P`, `BYBIT:BTCUSD.P`, `BITGET:BTCUSDT.P`) match as themselves and nothing stands in for one;
   TradingView's `CRYPTOCAP:TOTAL`, `TOTAL2`, `TOTAL3`, `BTC.D`, `ETH.D` and `USDT.D` are found as the same names
   of the `CRYPTOCAP` source (`symbol::native_name`; another of its tickers, `CRYPTOCAP:USDC.D`, is not
   found) but offered as a **substitute**, badge "Not the same figure" (`Match::Substitute`,
@@ -231,7 +231,7 @@ most of its drawings were made on.
 - **Order**: cached responses are applied by the response time stored with each, so a newer delta
   deletes what an older one added.
 - **Choices** survive Reload and Choose Folder. Choose Folder shows only where the app has file
-  panels (`platform::has_file_dialogs`: not Windows).
+  panels (`platform::has_file_dialogs`: macOS, Linux and Windows).
 - **No chart with a market** (a dated future, say) while drawings have one: the first chart opens on
   the market most of the drawings are on, keeping its place, interval and indicators, and the preview
   says so.
@@ -245,8 +245,8 @@ those it limits to other intervals than the chart's.
 
 ## Not built
 
-- Shares and ETFs on non-US exchanges are not matched by this importer to Yahoo's suffixed tickers
-  (`SAP.DE`, `VOD.L`): the importer does not resolve those exchange prefixes to Yahoo ticker suffixes, so such a ticker would never be listed.
+- Shares and ETFs on non-US exchanges other than Toronto's are not matched by this importer to
+  Yahoo's suffixed tickers (`SAP.DE`, `VOD.L`; `TSX:RY` and `TSXV:` tickers are): the importer does not resolve those exchange prefixes to Yahoo ticker suffixes, so such a ticker would never be listed.
 
 ## Layering
 

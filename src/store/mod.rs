@@ -15,6 +15,7 @@ pub mod alert;
 pub mod asset_store;
 pub mod candle_archive;
 pub mod chart;
+mod custom;
 pub mod daily_change;
 mod deferred;
 pub mod drawing_favorites;
@@ -32,6 +33,7 @@ pub(crate) mod other_writer;
 pub mod paper;
 pub mod pine;
 pub mod portfolio;
+pub mod script_settings;
 pub mod scripts;
 pub mod sync;
 pub mod synced_drawing;
@@ -57,7 +59,7 @@ pub trait Document {
     fn document_id(&self) -> String;
 }
 
-pub(crate) const DOCUMENT_TABLES: [&str; 15] = [
+pub(crate) const DOCUMENT_TABLES: [&str; 17] = [
     "saved_view",
     "chart_template",
     "drawing_template",
@@ -73,6 +75,8 @@ pub(crate) const DOCUMENT_TABLES: [&str; 15] = [
     "mcp_client",
     "drawing_asset",
     "synced_drawing",
+    "data_series",
+    "data_source",
 ];
 
 /// A table's kept records, by document id.

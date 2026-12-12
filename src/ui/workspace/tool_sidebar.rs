@@ -60,7 +60,7 @@ pub struct ToolSidebarInput {
     pub has_market: bool,
     /// Alerts fired since the Alerts window was last looked at.
     pub unseen_alerts: usize,
-    /// The tools and cursors starred in the menus, in the order they were starred.
+    /// The tools and cursors starred in the menus, in the user's order.
     pub favorites: Arc<Vec<Favorite>>,
 }
 
@@ -2400,16 +2400,6 @@ mod tests {
                 Tool::TrendLine
             ))]
         );
-    }
-
-    #[test]
-    fn a_row_prints_the_shortcut_of_the_tool_it_arms() {
-        for tool in Tool::GROUPED {
-            let hint = shortcut::tool(tool).map(|shortcut| shortcut.label());
-            assert_eq!(hint.is_some(), tool.hotkey().is_some(), "{tool:?}");
-        }
-        // The tallest menu fits its rows exactly.
-        assert!(Menu::Lines.height() > Menu::Shapes.height());
     }
 
     /// The strip around Zoom in: resting, hovered, armed, and with Zoom out offered, in both

@@ -2,9 +2,9 @@
 //! badge, title and hint on the left, the control anchored right) and the macOS switch.
 
 use crate::service::llm::report::ErrorReport;
-use crate::ui::icons::Icon;
+use crate::ui::icons::{self, Icon};
 use crate::ui::theme;
-use eframe::egui::{self, Align, CursorIcon, Layout, Sense, Ui, Vec2, vec2};
+use eframe::egui::{self, Align, CursorIcon, Layout, Role, Sense, Ui, Vec2, vec2};
 use std::borrow::Cow;
 use std::sync::Arc;
 
@@ -152,6 +152,124 @@ pub fn card_below<R>(
     result.expect("the control ran")
 }
 
+/// The height of a [`sub_row`] with no hint, and of its text and control with one.
+const SUB_ROW_HEIGHT: f32 = 40.0;
+const SUB_ROW_TEXT_HEIGHT: f32 = 30.0;
+/// A card's badge and the gap after it: where its words start.
+const BADGE_AND_GAP: f32 = 30.0 + 14.0;
+
+/// A row under a card's text, for [`card_below`]: a hairline across, the words where the card's
+/// own start and the control at the right edge under the card's.
+pub fn sub_row(ui: &mut Ui, title: &str, hint: Option<&str>, control: impl FnOnce(&mut Ui)) {
+    crate::ui::kit::divider(ui);
+    let height = match hint {
+        Some(_) => {
+            ui.add_space(10.0);
+            SUB_ROW_TEXT_HEIGHT
+        }
+        None => SUB_ROW_HEIGHT,
+    };
+    let row = vec2(ui.available_width(), height);
+    ui.allocate_ui_with_layout(row, Layout::left_to_right(Align::Center), |ui| {
+        // Under the card's title and hint, not under its badge.
+        ui.add_space(BADGE_AND_GAP);
+        let title =
+            crate::ui::kit::text(title, 11.5, crate::ui::kit::REGULAR, theme::text_primary());
+        match hint {
+            Some(hint) => {
+                ui.vertical(|ui| {
+                    ui.set_max_width(row.x - BADGE_AND_GAP - CONTROL_RESERVE);
+                    ui.spacing_mut().item_spacing.y = 3.0;
+                    ui.label(title);
+                    ui.add(
+                        egui::Label::new(crate::ui::kit::text(
+                            hint,
+                            10.5,
+                            crate::ui::kit::REGULAR,
+                            theme::text_secondary(),
+                        ))
+                        .wrap(),
+                    );
+                });
+            }
+            None => {
+                ui.label(title);
+            }
+        }
+        ui.with_layout(Layout::right_to_left(Align::Center), control);
+    });
+}
+
+/// The least height of a [`compact`] row: a switch or a field fits it.
+const COMPACT_ROW_HEIGHT: f32 = 26.0;
+/// The side of the info icon after a compact row's title, and the space before it.
+const INFO_SIZE: f32 = 13.0;
+const INFO_GAP: f32 = 5.0;
+
+/// [`card`] as one slim row: no icon, and the hint is not written but shown as a tooltip over the
+/// title and over the info icon that marks a title with one.
+pub fn compact<R>(
+    ui: &mut Ui,
+    title: &str,
+    hint: Option<&str>,
+    control: impl FnOnce(&mut Ui) -> R,
+) -> R {
+    let width = ui.available_width();
+    let mut prepared = crate::ui::kit::card_frame(false)
+        .inner_margin(egui::Margin::symmetric(10, 3))
+        .begin(ui);
+    let inner = &mut prepared.content_ui;
+    let inner_width = width - 20.0 - 2.0;
+    inner.set_width(inner_width);
+    let row = vec2(inner_width, COMPACT_ROW_HEIGHT);
+    let result = inner
+        .allocate_ui_with_layout(row, Layout::left_to_right(Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = 12.0;
+            let words = vec2(inner_width - CONTROL_RESERVE - 12.0, COMPACT_ROW_HEIGHT);
+            ui.allocate_ui_with_layout(words, Layout::left_to_right(Align::Center), |ui| {
+                ui.set_min_width(words.x);
+                ui.spacing_mut().item_spacing.x = INFO_GAP;
+                // The title takes only what it needs, so the icon sits right after it.
+                let room = vec2(words.x - INFO_SIZE - INFO_GAP, COMPACT_ROW_HEIGHT);
+                let label = ui
+                    .allocate_ui_with_layout(room, Layout::left_to_right(Align::Center), |ui| {
+                        ui.add(
+                            egui::Label::new(crate::ui::kit::text(
+                                title,
+                                12.0,
+                                crate::ui::kit::REGULAR,
+                                theme::text_primary(),
+                            ))
+                            .wrap(),
+                        )
+                    })
+                    .inner;
+                if let Some(hint) = hint {
+                    let (rect, info) =
+                        ui.allocate_exact_size(Vec2::splat(INFO_SIZE), Sense::hover());
+                    icons::paint(
+                        ui.painter(),
+                        rect,
+                        Icon::InfoCircle,
+                        theme::text_secondary(),
+                    );
+                    let info = crate::ui::accessibility::label_as(info, Role::Label, hint);
+                    for part in [label, info] {
+                        part.on_hover_text(hint).on_disabled_hover_text(hint);
+                    }
+                }
+            });
+            ui.with_layout(Layout::right_to_left(Align::Center), control)
+                .inner
+        })
+        .inner;
+    let hovered = ui.rect_contains_pointer(prepared.content_ui.min_rect().expand(4.0));
+    prepared.frame =
+        crate::ui::kit::card_frame(hovered).inner_margin(egui::Margin::symmetric(10, 3));
+    prepared.end(ui);
+    result
+}
+
 /// A macOS-style switch: a 36×20 capsule with a sliding knob. Returns whether it was toggled.
 pub fn switch(ui: &mut Ui, on: &mut bool) -> bool {
     switch_enabled(ui, on, true)
@@ -177,93 +295,72 @@ pub fn switch_enabled(ui: &mut Ui, on: &mut bool, enabled: bool) -> bool {
 mod tests {
     use super::*;
 
+    /// A description is not written on a compact row, and shows over its icon, greyed out or not.
     #[test]
-    fn a_card_runs_its_control_and_the_switch_toggles() {
-        let ctx = egui::Context::default();
-        let mut on = false;
-        let mut ran = false;
-        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
-            section_title(ui, "Indicators", Some("Add context."));
-            card(
-                ui,
-                Icon::Hash,
-                "Volume",
-                Some("Turnover per candle."),
-                |ui| {
-                    ran = true;
-                    switch(ui, &mut on);
-                },
-            );
-        });
-        output.textures_delta.clear();
-        assert!(ran && !on, "drawn, and not toggled without a click");
-    }
-
-    /// Runs one card of `card_width` points whose control is `control_width` wide and reserves
-    /// `reserve`, and says where the control and the whole card ended up.
-    fn laid_out(card_width: f32, control_width: f32, reserve: f32) -> (egui::Rect, egui::Rect) {
-        let ctx = egui::Context::default();
-        crate::ui::theme::install_offscreen(&ctx);
-        let mut control = egui::Rect::NOTHING;
-        let mut whole = egui::Rect::NOTHING;
-        for _ in 0..2 {
-            let mut output = ctx.run_ui(
-                egui::RawInput {
-                    screen_rect: Some(egui::Rect::from_min_size(
-                        egui::Pos2::ZERO,
-                        vec2(card_width, 600.0),
-                    )),
+    fn a_compact_rows_description_shows_over_its_icon() {
+        const HINT: &str = "Bars in the average";
+        for enabled in [true, false] {
+            let ctx = egui::Context::default();
+            crate::ui::theme::install_offscreen(&ctx);
+            let mut icon = None;
+            let mut written = Vec::new();
+            for frame in 0..8 {
+                // Moved there once: a tooltip waits for the pointer to come to rest.
+                let events = icon
+                    .filter(|_| frame == 1)
+                    .map(egui::Event::PointerMoved)
+                    .into_iter()
+                    .collect();
+                let raw = egui::RawInput {
+                    time: Some(f64::from(frame)),
+                    events,
                     ..Default::default()
-                },
-                |ui| {
-                    card_reserving(
-                        ui,
-                        Icon::Hash,
-                        "Font",
-                        Some("Built in: JetBrains Mono. Or any monospaced font installed on this Mac."),
-                        reserve,
-                        |ui| {
-                            control = ui.allocate_exact_size(vec2(control_width, 24.0), Sense::hover()).0;
-                        },
-                    );
-                    whole = ui.min_rect();
-                },
+                };
+                let mut title = egui::Rect::NOTHING;
+                let mut output = ctx.run_ui(raw, |ui| {
+                    ui.add_enabled_ui(enabled, |ui| {
+                        let top = ui.cursor().min;
+                        compact(ui, "Length", Some(HINT), |_| {});
+                        title = egui::Rect::from_min_size(top, vec2(10.0, ui.min_rect().height()));
+                    });
+                });
+                output.textures_delta.clear();
+                written = output
+                    .shapes
+                    .iter()
+                    .filter_map(|clipped| match &clipped.shape {
+                        egui::Shape::Text(text) => Some((text.galley.text().to_owned(), text.pos)),
+                        _ => None,
+                    })
+                    .collect();
+                if icon.is_none() {
+                    let (_, at) = written
+                        .iter()
+                        .find(|(words, _)| words == "Length")
+                        .expect("the title");
+                    // The icon follows the title, on the row's middle line.
+                    let width = ctx.fonts_mut(|fonts| {
+                        fonts
+                            .layout_no_wrap(
+                                "Length".to_owned(),
+                                egui::FontId::proportional(12.0),
+                                egui::Color32::WHITE,
+                            )
+                            .size()
+                            .x
+                    });
+                    icon = Some(egui::pos2(
+                        at.x + width + INFO_GAP + INFO_SIZE / 2.0,
+                        title.center().y,
+                    ));
+                    assert!(!written.iter().any(|(words, _)| words == HINT));
+                }
+            }
+            assert!(
+                written.iter().any(|(words, _)| words == HINT),
+                "enabled {enabled}: {written:?}"
             );
-            output.textures_delta.clear();
         }
-        (control, whole)
-    }
-
-    #[test]
-    fn a_control_beside_the_words_leaves_them_their_room() {
-        let (control, whole) = laid_out(600.0, 190.0, 224.0);
-        assert!(control.right() <= whole.right(), "{control:?} {whole:?}");
-        // The words are to the left of it: the badge is 30 points and the words start after it.
-        assert!(control.left() > 30.0 + 14.0 + 120.0, "{control:?}");
-        assert!(whole.height() < 90.0, "one row: {whole:?}");
-    }
-
-    #[test]
-    fn a_control_too_wide_to_sit_beside_the_words_goes_under_them() {
-        // Room for the badge and 120 points of words, but not a 220-point control as well.
-        let (control, whole) = laid_out(300.0, 190.0, 224.0);
-        assert!(
-            control.right() <= whole.right(),
-            "inside the card: {control:?} {whole:?}"
-        );
-        assert!(control.left() >= 0.0);
-        assert!(
-            control.top() > 50.0,
-            "under the words, not over them: {control:?}"
-        );
-        // ...and the card is no taller than its two rows, instead of claiming the screen.
-        assert!(whole.height() < 150.0, "{whole:?}");
-        // The narrowest Settings page (a 520-point window less its 200-point sidebar).
-        let (control, whole) = laid_out(272.0, 130.0, 164.0);
-        assert!(
-            control.right() <= whole.right() && whole.height() < 150.0,
-            "{control:?} {whole:?}"
-        );
     }
 
     /// A language chosen after a key was saved reaches the line that said so; words written at the

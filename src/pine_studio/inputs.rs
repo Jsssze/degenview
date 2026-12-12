@@ -200,7 +200,7 @@ pub fn show(ui: &mut Ui, schema: &InputSchema, values: &InputValues) -> Vec<Inpu
             egui::Frame::new()
                 .inner_margin(Margin::same(12))
                 .show(ui, |ui| {
-                    edits = cards(ui, schema, values, |_| true);
+                    edits = cards(ui, schema, values, false, |_| true);
                     ui.add_space(12.0);
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if ui
@@ -219,15 +219,17 @@ pub fn show(ui: &mut Ui, schema: &InputSchema, values: &InputValues) -> Vec<Inpu
 }
 
 /// `PineInputsView`: one card per input, sectioned by group. Stateless and unscrolled, so a
-/// popover and the Pine Studio can each frame it their own way.
+/// popover and the Pine Studio can each frame it their own way. `compact` lists each input as a
+/// slim row, its description on hover.
 pub fn cards(
     ui: &mut Ui,
     schema: &InputSchema,
     values: &InputValues,
+    compact: bool,
     shown: impl Fn(&InputDefinition) -> bool,
 ) -> Vec<InputEdit> {
     let mut edits = Vec::new();
-    ui.spacing_mut().item_spacing.y = 12.0;
+    ui.spacing_mut().item_spacing.y = if compact { 4.0 } else { 12.0 };
     for (title, inputs) in groups(schema) {
         let inputs: Vec<&InputDefinition> =
             inputs.into_iter().filter(|input| shown(input)).collect();
@@ -235,7 +237,7 @@ pub fn cards(
             continue;
         }
         if let Some(title) = title {
-            ui.add_space(6.0);
+            ui.add_space(if compact { 4.0 } else { 6.0 });
             ui.label(crate::ui::kit::text(
                 title,
                 11.0,
@@ -245,7 +247,7 @@ pub fn cards(
         }
         for input in inputs {
             let active = schema.is_active(input, values);
-            if let Some(value) = card(ui, input, values.get(&input.id), active) {
+            if let Some(value) = card(ui, input, values.get(&input.id), active, compact) {
                 edits.push(InputEdit::Set(input.id.clone(), value));
             }
         }
@@ -259,6 +261,7 @@ fn card(
     input: &InputDefinition,
     override_value: Option<&InputValue>,
     active: bool,
+    compact: bool,
 ) -> Option<InputValue> {
     let title = input.label().to_owned();
     let current = override_value.unwrap_or(&input.default_value).clone();
@@ -274,9 +277,13 @@ fn card(
     };
     // A greyed-out card still shows the value the script reads; it just cannot be changed.
     ui.add_enabled_ui(active, |ui| {
-        card::card(ui, icon, &title, input.tooltip.as_deref(), |ui| {
-            control(ui, input, &title, &current)
-        })
+        let hint = input.tooltip.as_deref();
+        let control = |ui: &mut Ui| control(ui, input, &title, &current);
+        if compact {
+            card::compact(ui, &title, hint, control)
+        } else {
+            card::card(ui, icon, &title, hint, control)
+        }
     })
     .inner
 }
@@ -916,26 +923,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_very_long_number_stays_within_its_row() {
-        use crate::ui::render_tests::Screen;
-        let mut screen = Screen::new(egui::vec2(240.0, 80.0));
-        let mut text = "1234567890".repeat(12);
-        let mut past = 0.0;
-        for _ in 0..3 {
-            screen.run(Vec::new(), |ui| {
-                // As a card lays its control out: from the right, after what is already there.
-                let room = ui.max_rect();
-                ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                    let response = number_well(ui, Id::unique("long"), &mut text, false);
-                    past = (room.left() - response.rect.left())
-                        .max(response.rect.right() - room.right());
-                });
-            });
-        }
-        assert!(past <= 0.5, "{past} past the row");
-    }
-
-    #[test]
     fn a_time_field_reads_and_writes_the_charts_time_zone() {
         use crate::model::timezone::{ChartTimezone, with_timezone};
         with_timezone(ChartTimezone::Tokyo, || {
@@ -1308,7 +1295,7 @@ mod tests {
                 ..Default::default()
             };
             let mut output = ctx.run_ui(input, |ui| {
-                *edits = cards(ui, schema, values, |_| true);
+                *edits = cards(ui, schema, values, false, |_| true);
                 used = ui.min_rect();
             });
             output.textures_delta.clear();

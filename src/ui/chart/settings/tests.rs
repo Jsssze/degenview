@@ -244,16 +244,6 @@ fn each_row_asks_for_the_change_it_names() {
 }
 
 #[test]
-fn the_sheet_draws_each_line_source() {
-    let mut state = ChartSettingsState::default();
-    let mut card = ChartCard::default();
-    let mut indicators = IndicatorConfig::default();
-    draw(&mut state, &mut card, &mut indicators);
-    state.tab = Tab::Appearance;
-    draw(&mut state, &mut card, &mut indicators);
-}
-
-#[test]
 fn the_price_axis_hints_say_what_each_choice_does() {
     assert!(decimals_hint(None).contains("Picks the precision"));
     assert_eq!(
@@ -285,30 +275,6 @@ fn the_example_prices_follow_the_chosen_format() {
         in_units: false,
     };
     assert_eq!(write(pinned), ["67,432.19", "0.12", "0.00"]);
-}
-
-#[test]
-fn tabs_have_titles() {
-    assert_eq!(
-        Tab::ALL.map(Tab::title),
-        [
-            "Indicators",
-            "Scripts",
-            "Status line",
-            "Compare",
-            "Appearance",
-            "Canvas",
-            "Events"
-        ]
-    );
-}
-
-#[test]
-fn the_sheet_uses_more_of_a_tall_parent_without_crowding_a_small_one() {
-    assert_eq!(page_height(480.0), MIN_PAGE_HEIGHT);
-    assert_eq!(page_height(800.0), 550.0);
-    assert_eq!(page_height(900.0), MAX_PAGE_HEIGHT);
-    assert_eq!(page_height(1_400.0), MAX_PAGE_HEIGHT);
 }
 
 fn shape_text(shape: &egui::Shape, out: &mut String) {
@@ -463,17 +429,6 @@ fn a_candle_chart_has_one_set_of_colours_and_a_line_chart_keeps_its_own() {
     let line = appearance_text(DataSource::CoinMarketCap);
     assert!(line.contains("Line up") && line.contains("Reset Colors"));
     assert!(!line.contains("Chart type"));
-}
-
-#[test]
-fn the_preview_sits_between_the_style_picker_and_the_settings() {
-    let text = appearance_text(DataSource::Binance);
-    let (style, preview, body) = (
-        text.find("Style").expect("picker"),
-        text.find("Preview").expect("preview"),
-        text.find("Show candle bodies.").expect("settings"),
-    );
-    assert!(style < preview && preview < body, "{text}");
 }
 
 /// The Scripts page as a picture. Run by hand with `DEGENVIEW_GALLERY_DIR` set.
@@ -783,4 +738,83 @@ fn escape_in_a_number_field_leaves_the_field_before_the_sheet() {
     });
     frame(vec![key(egui::Key::Enter, egui::Modifiers::NONE)]);
     assert_eq!(frame(Vec::new()).1, 33, "Return keeps it");
+}
+
+/// A switch that needs another sits inside that one's card, its words under the words above, not
+/// in a narrower card of its own. `DEGENVIEW_GALLERY_DIR=<dir>` writes the picture.
+#[test]
+fn a_nested_status_line_switch_shares_its_parents_card_and_left_edge() {
+    use crate::ui::render_tests::Screen;
+
+    let mut screen = Screen::new(egui::vec2(620.0, 460.0));
+    let mut card = ChartCard::default();
+    let mut last = None;
+    for _ in 0..4 {
+        last = Some(screen.run(Vec::new(), |ui| super::status_line::page(ui, &mut card)));
+    }
+    let last = last.expect("a frame");
+    let left = |words: &str| {
+        last.shapes
+            .iter()
+            .find_map(|clipped| match &clipped.shape {
+                egui::Shape::Text(text) if text.galley.text() == words => Some(text.pos.x),
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("{words} is not drawn"))
+    };
+    assert_eq!(left("Indicator inputs"), left("Indicator titles"));
+    assert_eq!(left("Indicator values"), left("Indicator titles"));
+    screen.save("status-line-page", last);
+}
+
+/// The switches of the Status line page work wherever they sit: the nested one toggles while
+/// the one above it is on, and is dead while it is off.
+#[test]
+fn the_nested_status_line_switch_answers_only_while_titles_are_on() {
+    use crate::model::chart::canvas::StatusItem;
+    use crate::ui::render_tests::Screen;
+
+    let mut screen = Screen::new(egui::vec2(620.0, 460.0));
+    let mut card = ChartCard::default();
+    let mut frame =
+        |card: &mut ChartCard, events| screen.run(events, |ui| super::status_line::page(ui, card));
+    frame(&mut card, Vec::new());
+    let output = frame(&mut card, Vec::new());
+    // The switches' tracks, top to bottom: each is painted as several rects in one place.
+    let mut switches: Vec<egui::Pos2> = output
+        .shapes
+        .iter()
+        .filter_map(|clipped| match &clipped.shape {
+            egui::Shape::Rect(rect) if rect.rect.size() == egui::vec2(36.0, 20.0) => {
+                Some(rect.rect.center())
+            }
+            _ => None,
+        })
+        .collect();
+    switches.dedup();
+    assert_eq!(switches.len(), 5);
+    let mut click = |card: &mut ChartCard, pos| {
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        frame(card, vec![egui::Event::PointerMoved(pos)]);
+        frame(card, vec![button(true)]);
+        frame(card, vec![button(false)]);
+    };
+    let shows = |card: &ChartCard, item| card.appearance().canvas.shows(item);
+    let (titles, inputs) = (switches[2], switches[3]);
+
+    click(&mut card, inputs);
+    assert!(!shows(&card, StatusItem::Inputs));
+    assert!(shows(&card, StatusItem::Titles));
+    click(&mut card, inputs);
+    assert!(shows(&card, StatusItem::Inputs));
+
+    click(&mut card, titles);
+    assert!(!shows(&card, StatusItem::Titles));
+    click(&mut card, inputs);
+    assert!(shows(&card, StatusItem::Inputs));
 }

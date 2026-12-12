@@ -5,7 +5,7 @@
 use super::calendar::Components;
 use crate::pine::compiler::program::SymbolInfo;
 use degenview_market_core::market::bucket::Grid;
-use degenview_market_core::market::session;
+use degenview_market_core::market::session::{self, Exchanges};
 use std::collections::BTreeSet;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -104,7 +104,7 @@ fn minute_of_day(text: &str) -> Option<u32> {
     (minute < 60 && hour <= 24 && (hour < 24 || minute == 0)).then_some(hour * 60 + minute)
 }
 
-/// The hours of a US half day that differ from a full one's.
+/// The hours of a half day that differ from a full one's.
 #[derive(Clone, Debug, Eq, PartialEq)]
 struct HalfDay {
     regular: TradingSession,
@@ -114,7 +114,8 @@ struct HalfDay {
 /// When a market trades, which is what `session.*` reads: the regular session, the extended hours
 /// around it and the zone they are kept in. Known for the kinds of symbol the app lists: crypto
 /// trades round the clock on UTC, US stocks keep New York's hours, shorter on the exchanges' half
-/// days, and US indices keep the regular ones alone.
+/// days, Toronto's the same hours on their own half days, and US indices keep the regular ones
+/// alone.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MarketSessions {
     zone: &'static str,
@@ -122,16 +123,36 @@ pub struct MarketSessions {
     premarket: Option<TradingSession>,
     postmarket: Option<TradingSession>,
     half_day: Option<HalfDay>,
+    /// Whose half days those are.
+    exchanges: Exchanges,
 }
 
 impl MarketSessions {
     /// The sessions of a market: its grid's where that has hours of its own, else those of its
     /// `syminfo.type`.
     pub fn of(symbol: &SymbolInfo) -> Self {
-        if symbol.grid == Grid::CboeFull {
-            Self::cboe_full()
-        } else {
-            Self::for_kind(&symbol.kind)
+        match symbol.grid {
+            Grid::CboeFull => Self::cboe_full(),
+            // A series that keeps the stock session without being a stock has no extended hours.
+            Grid::UsEquities if symbol.hours_follow_grid => Self::for_kind("index"),
+            // Around the clock, with its days in a zone of its own.
+            Grid::Zoned(rules) => Self {
+                zone: rules.name,
+                ..Self::for_kind("")
+            },
+            Grid::Toronto => Self::toronto(),
+            _ if symbol.hours_follow_grid => Self::for_kind(""),
+            _ => Self::for_kind(&symbol.kind),
+        }
+    }
+
+    /// A Toronto listing: New York's regular hours, no extended ones and its own half days.
+    pub fn toronto() -> Self {
+        Self {
+            zone: "America/Toronto",
+            exchanges: Exchanges::Toronto,
+            // An index's hours are the regular session's and the half day's, with nothing around.
+            ..Self::for_kind("index")
         }
     }
 
@@ -151,6 +172,7 @@ impl MarketSessions {
                 regular: parse("0215-0826:23456,0830-1215:23456"),
                 postmarket: None,
             }),
+            exchanges: Exchanges::UnitedStates,
         }
     }
 
@@ -170,6 +192,7 @@ impl MarketSessions {
                     regular: parse("0930-1300:23456"),
                     postmarket: extended.then(|| parse("1300-1700:23456")),
                 }),
+                exchanges: Exchanges::UnitedStates,
             }
         } else {
             Self {
@@ -178,6 +201,7 @@ impl MarketSessions {
                 premarket: None,
                 postmarket: None,
                 half_day: None,
+                exchanges: Exchanges::UnitedStates,
             }
         }
     }
@@ -195,7 +219,7 @@ impl MarketSessions {
     fn half_day(&self, millis: i64) -> Option<&HalfDay> {
         self.half_day
             .as_ref()
-            .filter(|_| session::is_early_close(session::local_day(millis)))
+            .filter(|_| self.exchanges.is_early_close(session::local_day(millis)))
     }
 
     /// Whether the bar that opens at `millis` is part of the regular session.
@@ -246,6 +270,7 @@ impl MarketSessions {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use degenview_market_core::market::bucket::ZoneRules;
     use degenview_market_core::{TimeUnit, Timeframe};
 
     fn at(hour: i64, minute: i64, weekday: i64) -> Components {
@@ -429,6 +454,38 @@ mod tests {
     }
 
     #[test]
+    fn a_users_series_keeps_the_hours_of_its_calendar_not_of_its_kind() {
+        let of = |grid, kind: &str| {
+            MarketSessions::of(&SymbolInfo {
+                kind: kind.to_owned(),
+                grid,
+                hours_follow_grid: true,
+                ..SymbolInfo::default()
+            })
+        };
+        // An index of the user's own that trades round the clock has no New York session.
+        let continuous = of(Grid::Utc, "index");
+        assert_eq!(continuous.zone(), "Etc/UTC");
+        assert_eq!(
+            continuous.regular,
+            MarketSessions::for_kind("crypto").regular
+        );
+
+        let stock_hours = of(Grid::UsEquities, "custom");
+        assert_eq!(stock_hours.zone(), "America/New_York");
+        assert!(stock_hours.premarket.is_none() && stock_hours.postmarket.is_none());
+
+        static BERLIN: ZoneRules = ZoneRules {
+            name: "Europe/Berlin",
+            first_offset_ms: 3_600_000,
+            changes: &[],
+        };
+        let zoned = of(Grid::Zoned(&BERLIN), "custom");
+        assert_eq!(zoned.zone(), "Europe/Berlin");
+        assert_eq!(zoned.regular, continuous.regular);
+    }
+
+    #[test]
     fn vix_trades_from_03_15_to_16_15_new_york_on_chicagos_clock() {
         let sessions = MarketSessions::of(&SymbolInfo {
             kind: "index".to_owned(),
@@ -523,5 +580,22 @@ mod tests {
         );
         assert!(!crypto.ends_regular_session(midnight, HOUR));
         assert_eq!(MarketSessions::for_kind("anything else"), crypto);
+    }
+
+    /// 27 November 2026 closes New York at 13:00 and not Toronto.
+    #[test]
+    fn toronto_keeps_its_own_half_days_and_no_extended_hours() {
+        use degenview_market_core::calendar::days_from_civil;
+        use degenview_market_core::market::session::local_instant;
+        let at = |month, day, hour: i64| {
+            local_instant(days_from_civil(2026, month, day), hour * 3_600_000)
+        };
+        let toronto = MarketSessions::toronto();
+        assert_eq!(toronto.zone(), "America/Toronto");
+        assert!(toronto.is_regular(at(11, 27, 14)));
+        assert!(!MarketSessions::for_kind("stock").is_regular(at(11, 27, 14)));
+        assert!(!toronto.is_regular(at(12, 24, 14)));
+        assert!(!toronto.is_premarket(at(11, 27, 8)));
+        assert!(!toronto.is_postmarket(at(11, 27, 17)));
     }
 }
