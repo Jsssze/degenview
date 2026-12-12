@@ -23,5 +23,14 @@ jobs:
           git remote add upstream https://github.com/degenview/degenview.git
           git fetch upstream main
           git checkout main
+          before=$(git rev-parse HEAD)
           git merge --no-edit upstream/main
+          if [ "$(git rev-parse HEAD)" != "$before" ]; then
+            # GITHUB_TOKEN 没有 workflows 权限，推送包含上游工作流文件变更会被拒；
+            # 合并后把 .github/workflows 恢复为 Fork 现有版本再 amend，代码照常同步
+            rm -rf .github/workflows
+            git checkout "$before" -- .github/workflows
+            git add -A .github/workflows
+            git commit --amend --no-edit
+          fi
           git push origin main
