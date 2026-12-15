@@ -133,6 +133,10 @@ pub(super) struct Chart {
     pub(super) live: Option<LiveMark>,
     /// The live klines of the bucket forming, when the timeframe is folded from finer ones.
     pub(super) live_fold: LiveFold,
+    /// The time of the newest trade drawn into the candles (`apply_trades`): an older one is not
+    /// drawn, nor one older than the fetch now out (`fetch_began_ms`), which is left to its
+    /// answer.
+    pub(super) last_trade_ms: Option<i64>,
     /// Prediction markets: the choices charted together as lines, when there are several.
     pub(super) pm_series: Vec<PmSeries>,
     /// Markets compared on this chart, in visual order. Configuration only: their candles live in
@@ -241,6 +245,7 @@ impl Chart {
             said_open: false,
             live: None,
             live_fold: LiveFold::default(),
+            last_trade_ms: None,
             pm_series: Vec::new(),
             overlays: OverlayList::new(),
             image_url: None,
@@ -314,6 +319,8 @@ impl Chart {
             | DataSource::Oanda
             | DataSource::Tiingo
             | DataSource::Biquote
+            | DataSource::Vci
+            | DataSource::Moex
             | DataSource::CryptoCap
             | DataSource::Custom => self.source.display_symbol(&self.symbol),
             DataSource::Hyperliquid if !self.source.is_opaque(&self.symbol) => {
@@ -403,16 +410,24 @@ impl Chart {
         self.error = None;
         self.inbox = None;
         self.loading = false;
+        self.last_data_ms = None;
+        self.data_timeframe = None;
         self.forget_live();
         self.reset_history();
+    }
+
+    /// How long the chart has waited for the first answer to what it shows now, `None` when it is
+    /// not waiting. A refresh is no wait: a market that answered with no candles has answered,
+    /// however often it is asked again. Each request begins a wait of its own, so a change of
+    /// market or timeframe starts afresh.
+    pub(super) fn awaited_for(&self) -> Option<Duration> {
+        (self.loading && self.last_data_ms.is_none()).then(|| self.last_fetch.elapsed())
     }
 
     fn clear_market_data(&mut self) {
         self.chart.set_series(Vec::new());
         self.pm_series.clear();
         self.last_paper_quote = None;
-        self.last_data_ms = None;
-        self.data_timeframe = None;
         self.forget_candles();
     }
 
@@ -644,6 +659,7 @@ impl Chart {
     pub(super) fn forget_live(&mut self) {
         self.live = None;
         self.live_fold.reset();
+        self.last_trade_ms = None;
     }
 
     /// Whether the refresh loop should fetch again: a request is not out, the time is up, and the
@@ -1384,6 +1400,43 @@ mod tests {
         assert_eq!(chart.error, None);
         assert!(!chart.is_unlisted(), "the new market is streamed at once");
         assert!(chart.inbox.is_none() && !chart.loading);
+    }
+
+    /// A request is out, and `answer` is what came back for it.
+    fn answer_fetch(chart: &mut Chart, answer: Result<Vec<Kline>, ProviderError>) {
+        let (sender, receiver) = mpsc::channel();
+        let fetched = answer.map(|candles| Fetched {
+            candles,
+            bars: Default::default(),
+            series: Vec::new(),
+        });
+        sender.send(fetched).expect("the chart holds the receiver");
+        chart.inbox = Some(receiver);
+        chart.loading = true;
+        chart.receive_fetch(Timeframe::MINUTE_1);
+    }
+
+    #[test]
+    fn a_chart_awaits_its_first_answer_once_for_each_series_it_is_put_on() {
+        let mut chart = Chart::blank(1, "BTCUSDT", DataSource::Kraken);
+        assert!(chart.awaited_for().is_none(), "nothing is asked yet");
+        chart.loading = true;
+        chart.last_fetch = Instant::now() - Duration::from_secs(5);
+        assert!(chart.awaited_for().is_some_and(|wait| wait.as_secs() >= 5));
+
+        // The market has no candles: that is an answer, and asking again is only a refresh.
+        answer_fetch(&mut chart, Ok(Vec::new()));
+        assert!(chart.awaited_for().is_none());
+        chart.loading = true;
+        assert!(chart.candles.is_empty() && chart.awaited_for().is_none());
+
+        // Another timeframe or session drops the candles, and what arrived with them. The request
+        // for the new one begins a wait of its own, not a continuation of the last.
+        answer_fetch(&mut chart, Ok(vec![candle(1, 1.0)]));
+        chart.forget_candles();
+        chart.loading = true;
+        chart.last_fetch = Instant::now();
+        assert!(chart.awaited_for().is_some_and(|wait| wait.as_secs() < 5));
     }
 
     #[test]

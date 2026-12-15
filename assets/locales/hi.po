@@ -4882,6 +4882,10 @@ msgid "Crossed below"
 msgstr "नीचे पार किया"
 
 #: src/ui/alert/center.rs
+msgid "Crosses a level"
+msgstr "किसी स्तर को पार करता है"
+
+#: src/ui/alert/center.rs
 msgid "Crosses above"
 msgstr "ऊपर पार करे"
 
@@ -4892,6 +4896,10 @@ msgstr "नीचे पार करे"
 #: src/model/drawings/tool.rs src/ui/chart/settings/canvas.rs
 msgid "Crosshair"
 msgstr "क्रॉसहेयर"
+
+#: src/model/alert/draft/mod.rs
+msgid "Crossing"
+msgstr "क्रॉसिंग"
 
 #: src/model/drawings/tool.rs
 msgid "Crossline"
@@ -11642,6 +11650,10 @@ msgid "Notify me when the price climbs by a percentage from now."
 msgstr "जब कीमत अभी से एक तय प्रतिशत चढ़े, तो मुझे सूचित करें।"
 
 #: src/model/alert/draft/mod.rs
+msgid "Notify me when the price crosses a level in either direction."
+msgstr "जब कीमत किसी स्तर को किसी भी दिशा में पार करे तो मुझे सूचित करें।"
+
+#: src/model/alert/draft/mod.rs
 msgid "Notify me when the price crosses above a level."
 msgstr "जब कीमत किसी स्तर को ऊपर की ओर पार करे, तो मुझे सूचित करें।"
 
@@ -16121,10 +16133,6 @@ msgstr "यह प्रॉक्सी सर्वर इस्तेमाल
 #: src/ui/settings/network/dns.rs
 msgid "Checking the server…"
 msgstr "सर्वर जाँचा जा रहा है…"
-
-#: src/ui/settings/network/dns.rs
-msgid "Live trading requests still use your system's DNS."
-msgstr "लाइव ट्रेडिंग के अनुरोध अब भी आपके सिस्टम का DNS इस्तेमाल करते हैं।"
 
 #: src/ui/settings/network/dns.rs
 msgid ""
@@ -20901,6 +20909,18 @@ msgstr "मंदी"
 msgid "biquote markets are written like EURUSD, US500 or AAPL"
 msgstr "biquote के मार्केट ऐसे लिखे जाते हैं: EURUSD, US500 या AAPL"
 
+#: src/ui/chart/symbol_picker/mod.rs
+msgid "Vietnam indices"
+msgstr "वियतनाम सूचकांक"
+
+#: src/model/watchlist/text.rs
+msgid "VCI markets are written like FPT or VNINDEX"
+msgstr "VCI बाज़ार FPT या VNINDEX की तरह लिखे जाते हैं"
+
+#: src/model/watchlist/text.rs
+msgid "MOEX markets are written like SBER or GAZP"
+msgstr "MOEX बाज़ार SBER या GAZP की तरह लिखे जाते हैं"
+
 #: src/ui/chart/settings/appearance.rs
 msgid "bullish"
 msgstr "तेज़ी"
@@ -23196,6 +23216,10 @@ msgstr "{symbol} अलर्ट {price}"
 msgid "{symbol} alert: {condition} {target}, {status}"
 msgstr "{symbol} अलर्ट: {condition} {target}, {status}"
 
+#: src/host/mcp/confirmation.rs
+msgid "{symbol} crosses {price}"
+msgstr "{symbol} {price} को पार करता है"
+
 #: src/host/mcp/confirmation.rs src/mcp/alert/mod.rs
 msgid "{symbol} crosses above {price}"
 msgstr "{symbol} {price} को ऊपर की ओर पार करे"
@@ -23251,6 +23275,10 @@ msgstr "{theme} थीम"
 #: src/ui/portfolio/asset_detail.rs
 msgid "{ticker} Transactions"
 msgstr "{ticker} के लेन-देन"
+
+#: src/model/alert/draft/mod.rs
+msgid "{ticker} crosses {price}"
+msgstr "{ticker} {price} को पार करता है"
 
 #: src/model/alert/draft/mod.rs
 msgid "{ticker} crosses above {price}"
@@ -24830,6 +24858,40 @@ msgid_plural "in {count} days"
 msgstr[0] "{count} दिन में"
 msgstr[1] "{count} दिनों में"
 
+#: src/ui/alert/editor.rs
+msgid "Sound alert"
+msgstr "ध्वनि अलर्ट"
+
+#: src/ui/alert/editor.rs
+msgid "Play a sound when this alert triggers."
+msgstr "यह अलर्ट सक्रिय होने पर ध्वनि बजाएँ।"
+
+#: src/model/alert/mod.rs
+msgid "Chime"
+msgstr "झंकार"
+
+#: src/model/alert/mod.rs
+msgid "Bell"
+msgstr "घंटी"
+
+#: src/model/alert/mod.rs
+msgid "Tick"
+msgstr "टिक"
+
+#: src/model/alert/mod.rs
+msgid "{count} time"
+msgid_plural "{count} times"
+msgstr[0] "{count} बार"
+msgstr[1] "{count} बार"
+
+#: src/ui/alert/editor.rs
+msgid "{sound} · {repeat}"
+msgstr "{sound} · {repeat}"
+
+#: src/ui/alert/editor.rs
+msgid "Repeat"
+msgstr "दोहराव"
+
 #: src/ui/settings/alpaca_sign_in.rs
 msgid "Stock data, dividends and splits use this sign-in."
 msgstr "स्टॉक डेटा, लाभांश और स्प्लिट इसी साइन इन का उपयोग करते हैं।"
@@ -25103,3 +25165,58 @@ msgstr "स्क्रिप्ट अपडेट करें…"
 #: src/ui/alert/pine_editor.rs
 msgid "{name} · line {line}:{column}"
 msgstr "{name} · पंक्ति {line}:{column}"
+
+#: src/ui/settings/broker_words.rs
+msgid "Sign in to OKX on the site your account was registered with (okx.com, app.okx.com for the US and Australia, or my.okx.com for the EEA) and open Profile > API (Trading > API). Choose the same region below: OKX runs a separate service for each, and a key works only on its own."
+msgstr "OKX में उसी साइट पर साइन इन करें जहाँ आपका खाता पंजीकृत है (okx.com, अमेरिका और ऑस्ट्रेलिया के लिए app.okx.com, या EEA के लिए my.okx.com) और Profile > API (Trading > API) खोलें। नीचे वही क्षेत्र चुनें: OKX हर क्षेत्र के लिए अलग सेवा चलाता है, और कुंजी केवल अपनी सेवा पर काम करती है।"
+
+msgid "Account region"
+msgstr "खाते का क्षेत्र"
+
+msgid "Where the account was registered"
+msgstr "जहाँ खाता पंजीकृत किया गया"
+
+msgid "Global (okx.com)"
+msgstr "वैश्विक (okx.com)"
+
+msgid "United States and Australia (app.okx.com)"
+msgstr "अमेरिका और ऑस्ट्रेलिया (app.okx.com)"
+
+msgid "European Economic Area (my.okx.com)"
+msgstr "यूरोपीय आर्थिक क्षेत्र (my.okx.com)"
+
+#: src/ui/settings/broker_words.rs
+msgid "Create an API key for trading (not a demo key). Choose a passphrase and keep it: OKX asks for it with every request and cannot show it again."
+msgstr "ट्रेडिंग के लिए एक API कुंजी बनाएँ (डेमो कुंजी नहीं)। एक पासफ़्रेज़ चुनें और उसे सँभालकर रखें: OKX हर अनुरोध के साथ उसे माँगता है और दोबारा नहीं दिखा सकता।"
+
+#: src/ui/settings/broker_words.rs
+msgid "Tick Read. Tick Trade only if you want to place orders from DegenView."
+msgstr "Read पर टिक करें। DegenView से ऑर्डर लगाने हों तभी Trade पर टिक करें।"
+
+#: src/ui/settings/broker_words.rs
+msgid "Do not tick Withdraw. DegenView never moves funds and does not need it."
+msgstr "Withdraw पर टिक न करें। DegenView कभी फ़ंड नहीं भेजता और उसे इसकी ज़रूरत नहीं है।"
+
+#: src/ui/settings/broker_words.rs
+msgid "Under IP access, link the key to this computer's public IP address. OKX then refuses the key anywhere else; OKX may also delete a key that has no IP address after a period of not being used."
+msgstr "IP access में कुंजी को इस कंप्यूटर के सार्वजनिक IP पते से जोड़ें। तब OKX इस कुंजी को किसी और जगह से स्वीकार नहीं करेगा; साथ ही, कुछ समय तक उपयोग न होने पर OKX बिना IP पते वाली कुंजी को हटा भी सकता है।"
+
+#: src/ui/settings/broker_words.rs
+msgid "Copy the API key, the secret key (shown once) and the passphrase into the fields below."
+msgstr "API कुंजी, गुप्त कुंजी (एक ही बार दिखाई जाती है) और पासफ़्रेज़ को नीचे दिए फ़ील्ड में कॉपी करें।"
+
+#: src/ui/settings/broker_words.rs
+msgid "Read lets DegenView read balances and orders. Trade lets it place, change and cancel spot orders. Withdraw is never needed."
+msgstr "Read से DegenView बैलेंस और ऑर्डर पढ़ सकता है। Trade से वह स्पॉट ऑर्डर लगा, बदल और रद्द कर सकता है। Withdraw की कभी ज़रूरत नहीं होती।"
+
+#: src/ui/settings/broker_words.rs
+msgid "Passphrase"
+msgstr "पासफ़्रेज़"
+
+#: src/ui/settings/broker_words.rs
+msgid "A UUID, 36 characters with dashes"
+msgstr "एक UUID, डैश के साथ 36 अक्षर"
+
+#: src/ui/settings/broker_words.rs
+msgid "The one you chose when you created the key"
+msgstr "वही जो आपने कुंजी बनाते समय चुना था"

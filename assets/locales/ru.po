@@ -103,6 +103,18 @@ msgstr "Инструменты Tiingo записываются, например
 msgid "biquote markets are written like EURUSD, US500 or AAPL"
 msgstr "Рынки biquote записываются как EURUSD, US500 или AAPL"
 
+#: src/ui/chart/symbol_picker/mod.rs
+msgid "Vietnam indices"
+msgstr "Индексы Вьетнама"
+
+#: src/model/watchlist/text.rs
+msgid "VCI markets are written like FPT or VNINDEX"
+msgstr "Рынки VCI пишутся как FPT или VNINDEX"
+
+#: src/model/watchlist/text.rs
+msgid "MOEX markets are written like SBER or GAZP"
+msgstr "Рынки MOEX пишутся как SBER или GAZP"
+
 #: src/ui/setup/words.rs
 msgid "A few free keys unlock more markets and features. Every step is optional."
 msgstr "Несколько бесплатных ключей открывают больше рынков и функций. Каждый шаг необязателен."
@@ -5155,6 +5167,10 @@ msgid "Crossed below"
 msgstr "Пересёк сверху вниз"
 
 #: src/ui/alert/center.rs
+msgid "Crosses a level"
+msgstr "Пересекает уровень"
+
+#: src/ui/alert/center.rs
 msgid "Crosses above"
 msgstr "Пересекает снизу вверх"
 
@@ -5165,6 +5181,10 @@ msgstr "Пересекает сверху вниз"
 #: src/model/drawings/tool.rs src/ui/chart/settings/canvas.rs
 msgid "Crosshair"
 msgstr "Перекрестие"
+
+#: src/model/alert/draft/mod.rs
+msgid "Crossing"
+msgstr "Пересечение"
 
 #: src/model/drawings/tool.rs
 msgid "Crossline"
@@ -11668,6 +11688,10 @@ msgid "Notify me when the price climbs by a percentage from now."
 msgstr "Оповестить при росте цены на процент."
 
 #: src/model/alert/draft/mod.rs
+msgid "Notify me when the price crosses a level in either direction."
+msgstr "Оповестить при пересечении уровня в любом направлении."
+
+#: src/model/alert/draft/mod.rs
 msgid "Notify me when the price crosses above a level."
 msgstr "Оповестить при пересечении уровня снизу вверх."
 
@@ -15941,10 +15965,6 @@ msgstr "Этот прокси-сервер использовать нельзя
 #: src/ui/settings/network/dns.rs
 msgid "Checking the server…"
 msgstr "Проверка сервера…"
-
-#: src/ui/settings/network/dns.rs
-msgid "Live trading requests still use your system's DNS."
-msgstr "Запросы реальной торговли по-прежнему используют DNS вашей системы."
 
 #: src/ui/settings/network/dns.rs
 msgid ""
@@ -23065,6 +23085,10 @@ msgstr "Алерт {symbol}: {price}"
 msgid "{symbol} alert: {condition} {target}, {status}"
 msgstr "Алерт {symbol}: {condition} {target}, {status}"
 
+#: src/host/mcp/confirmation.rs
+msgid "{symbol} crosses {price}"
+msgstr "{symbol} пересекает {price}"
+
 #: src/host/mcp/confirmation.rs src/mcp/alert/mod.rs
 msgid "{symbol} crosses above {price}"
 msgstr "{symbol} пересекает {price} вверх"
@@ -23112,6 +23136,10 @@ msgstr "Тема «{theme}»"
 #: src/ui/portfolio/asset_detail.rs
 msgid "{ticker} Transactions"
 msgstr "Транзакции {ticker}"
+
+#: src/model/alert/draft/mod.rs
+msgid "{ticker} crosses {price}"
+msgstr "{ticker} пересекает {price}"
 
 #: src/model/alert/draft/mod.rs
 msgid "{ticker} crosses above {price}"
@@ -26467,6 +26495,41 @@ msgstr[0] "через {count} день"
 msgstr[1] "через {count} дня"
 msgstr[2] "через {count} дней"
 
+#: src/ui/alert/editor.rs
+msgid "Sound alert"
+msgstr "Звуковое оповещение"
+
+#: src/ui/alert/editor.rs
+msgid "Play a sound when this alert triggers."
+msgstr "Воспроизводить звук при срабатывании оповещения."
+
+#: src/model/alert/mod.rs
+msgid "Chime"
+msgstr "Перезвон"
+
+#: src/model/alert/mod.rs
+msgid "Bell"
+msgstr "Колокол"
+
+#: src/model/alert/mod.rs
+msgid "Tick"
+msgstr "Тик"
+
+#: src/model/alert/mod.rs
+msgid "{count} time"
+msgid_plural "{count} times"
+msgstr[0] "{count} раз"
+msgstr[1] "{count} раза"
+msgstr[2] "{count} раз"
+
+#: src/ui/alert/editor.rs
+msgid "{sound} · {repeat}"
+msgstr "{sound} · {repeat}"
+
+#: src/ui/alert/editor.rs
+msgid "Repeat"
+msgstr "Повторения"
+
 #: src/ui/settings/alpaca_sign_in.rs
 msgid "Stock data, dividends and splits use this sign-in."
 msgstr "Данные по акциям, дивиденды и сплиты используют этот вход."
@@ -26739,3 +26802,58 @@ msgid_plural "In {count} days"
 msgstr[0] "Через {count} день"
 msgstr[1] "Через {count} дня"
 msgstr[2] "Через {count} дней"
+
+#: src/ui/settings/broker_words.rs
+msgid "Sign in to OKX on the site your account was registered with (okx.com, app.okx.com for the US and Australia, or my.okx.com for the EEA) and open Profile > API (Trading > API). Choose the same region below: OKX runs a separate service for each, and a key works only on its own."
+msgstr "Войдите в OKX на сайте, где зарегистрирован ваш аккаунт (okx.com, app.okx.com для США и Австралии или my.okx.com для ЕЭЗ), и откройте Profile > API (Trading > API). Выберите ниже тот же регион: у OKX отдельный сервис для каждого, и ключ работает только в своём."
+
+msgid "Account region"
+msgstr "Регион аккаунта"
+
+msgid "Where the account was registered"
+msgstr "Где зарегистрирован аккаунт"
+
+msgid "Global (okx.com)"
+msgstr "Глобальный (okx.com)"
+
+msgid "United States and Australia (app.okx.com)"
+msgstr "США и Австралия (app.okx.com)"
+
+msgid "European Economic Area (my.okx.com)"
+msgstr "Европейская экономическая зона (my.okx.com)"
+
+#: src/ui/settings/broker_words.rs
+msgid "Create an API key for trading (not a demo key). Choose a passphrase and keep it: OKX asks for it with every request and cannot show it again."
+msgstr "Создайте API-ключ для торговли (не демо-ключ). Придумайте парольную фразу и сохраните её: OKX запрашивает её при каждом запросе и не может показать снова."
+
+#: src/ui/settings/broker_words.rs
+msgid "Tick Read. Tick Trade only if you want to place orders from DegenView."
+msgstr "Отметьте Read. Отметьте Trade, только если хотите выставлять ордера из DegenView."
+
+#: src/ui/settings/broker_words.rs
+msgid "Do not tick Withdraw. DegenView never moves funds and does not need it."
+msgstr "Не отмечайте Withdraw. DegenView никогда не переводит средства, и это ему не нужно."
+
+#: src/ui/settings/broker_words.rs
+msgid "Under IP access, link the key to this computer's public IP address. OKX then refuses the key anywhere else; OKX may also delete a key that has no IP address after a period of not being used."
+msgstr "В IP access привяжите ключ к публичному IP-адресу этого компьютера. Тогда OKX отклонит ключ с любого другого адреса; кроме того, OKX может удалить ключ без IP-адреса, если им долго не пользовались."
+
+#: src/ui/settings/broker_words.rs
+msgid "Copy the API key, the secret key (shown once) and the passphrase into the fields below."
+msgstr "Скопируйте API-ключ, секретный ключ (показывается один раз) и парольную фразу в поля ниже."
+
+#: src/ui/settings/broker_words.rs
+msgid "Read lets DegenView read balances and orders. Trade lets it place, change and cancel spot orders. Withdraw is never needed."
+msgstr "Read позволяет DegenView читать балансы и ордера. Trade позволяет выставлять, изменять и отменять спотовые ордера. Withdraw никогда не нужен."
+
+#: src/ui/settings/broker_words.rs
+msgid "Passphrase"
+msgstr "Парольная фраза"
+
+#: src/ui/settings/broker_words.rs
+msgid "A UUID, 36 characters with dashes"
+msgstr "UUID, 36 символов с дефисами"
+
+#: src/ui/settings/broker_words.rs
+msgid "The one you chose when you created the key"
+msgstr "Та, которую вы выбрали при создании ключа"

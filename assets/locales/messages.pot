@@ -366,6 +366,10 @@ msgstr ""
 msgid "A SOCKS5 proxy; it looks up host names itself."
 msgstr ""
 
+#: src/ui/settings/broker_words.rs
+msgid "A UUID, 36 characters with dashes"
+msgstr ""
+
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "A WebSocket that sends JSON messages. Each is stored as it arrives."
 msgstr ""
@@ -824,6 +828,10 @@ msgstr ""
 
 #: src/ui/paper/account_sheet.rs
 msgid "Account name"
+msgstr ""
+
+#: src/ui/settings/broker_words.rs
+msgid "Account region"
 msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -2590,6 +2598,10 @@ msgstr ""
 msgid "Before market open"
 msgstr ""
 
+#: src/model/alert/mod.rs
+msgid "Bell"
+msgstr ""
+
 #: src/model/alert/draft/mod.rs
 msgid "Below"
 msgstr ""
@@ -3742,6 +3754,10 @@ msgstr ""
 
 #: src/model/watchlist/mod.rs
 msgid "Chg%"
+msgstr ""
+
+#: src/model/alert/mod.rs
+msgid "Chime"
 msgstr ""
 
 #: src/ui/tradingview/choose/mod.rs
@@ -4898,6 +4914,12 @@ msgstr ""
 msgid "Copy the API key from the developer dashboard."
 msgstr ""
 
+#: src/ui/settings/broker_words.rs
+msgid ""
+"Copy the API key, the secret key (shown once) and the passphrase into the "
+"fields below."
+msgstr ""
+
 #: src/ui/settings/api_keys.rs
 msgid "Copy the account ID and the token here."
 msgstr ""
@@ -5391,6 +5413,12 @@ msgstr ""
 
 #: src/ui/settings/broker_words.rs
 msgid ""
+"Create an API key for trading (not a demo key). Choose a passphrase and keep "
+"it: OKX asks for it with every request and cannot show it again."
+msgstr ""
+
+#: src/ui/settings/broker_words.rs
+msgid ""
 "Create an API key. Tick Query Funds, Query open orders & trades and Query "
 "closed orders & trades: DegenView reads balances, orders and fills with them."
 msgstr ""
@@ -5468,6 +5496,10 @@ msgid "Crossed below"
 msgstr ""
 
 #: src/ui/alert/center.rs
+msgid "Crosses a level"
+msgstr ""
+
+#: src/ui/alert/center.rs
 msgid "Crosses above"
 msgstr ""
 
@@ -5478,6 +5510,10 @@ msgstr ""
 #: src/model/drawings/tool.rs
 #: src/ui/chart/settings/canvas.rs
 msgid "Crosshair"
+msgstr ""
+
+#: src/model/alert/draft/mod.rs
+msgid "Crossing"
 msgstr ""
 
 #: src/model/drawings/tool.rs
@@ -6448,6 +6484,10 @@ msgstr ""
 msgid "Do not tick Transfer. DegenView never moves funds and does not need it."
 msgstr ""
 
+#: src/ui/settings/broker_words.rs
+msgid "Do not tick Withdraw. DegenView never moves funds and does not need it."
+msgstr ""
+
 #: src/ui/pine/settings_popover.rs
 msgid "Dock beside the charts"
 msgstr ""
@@ -7391,6 +7431,10 @@ msgstr ""
 #: src/model/drawings/style.rs
 #: src/model/portfolio/mod.rs
 msgid "Euro"
+msgstr ""
+
+#: src/ui/settings/broker_words.rs
+msgid "European Economic Area (my.okx.com)"
 msgstr ""
 
 #: src/pine_studio/debug/panel/lists.rs
@@ -8622,6 +8666,10 @@ msgid ""
 "Gives every chart in this workspace this chart's type, colors and canvas. "
 "Symbols, timeframes, indicators, scripts, alerts and drawings stay as they "
 "are."
+msgstr ""
+
+#: src/ui/settings/broker_words.rs
+msgid "Global (okx.com)"
 msgstr ""
 
 #: src/ui/settings/broker_words.rs
@@ -10721,10 +10769,6 @@ msgstr ""
 msgid "Live trading"
 msgstr ""
 
-#: src/ui/settings/network/dns.rs
-msgid "Live trading requests still use your system's DNS."
-msgstr ""
-
 #: src/ui/broker/chart_trading.rs
 msgid "Live {side} at {broker}"
 msgstr ""
@@ -10818,6 +10862,7 @@ msgid "Loading image…"
 msgstr ""
 
 #: src/ui/alert/script_list.rs
+#: src/ui/chart/card/body.rs
 #: src/ui/portfolio/cards/allocation.rs
 #: src/ui/portfolio/cards/top_performers.rs
 #: src/ui/portfolio/cards/value.rs
@@ -12998,6 +13043,10 @@ msgid "Notify me when the price climbs by a percentage from now."
 msgstr ""
 
 #: src/model/alert/draft/mod.rs
+msgid "Notify me when the price crosses a level in either direction."
+msgstr ""
+
+#: src/model/alert/draft/mod.rs
 msgid "Notify me when the price crosses above a level."
 msgstr ""
 
@@ -13915,6 +13964,10 @@ msgstr ""
 msgid "Partial: the script ran out of time during bar {bars}."
 msgstr ""
 
+#: src/ui/settings/broker_words.rs
+msgid "Passphrase"
+msgstr ""
+
 #: src/ui/settings/data_sources/sheet/database.rs
 #: src/ui/settings/data_sources/sheet/request.rs
 #: src/ui/settings/network/mod.rs
@@ -14298,6 +14351,7 @@ msgstr ""
 msgid "Plate"
 msgstr ""
 
+#: src/ui/alert/editor.rs
 #: src/ui/replay/bar.rs
 msgid "Play"
 msgstr ""
@@ -14312,6 +14366,10 @@ msgstr ""
 
 #: src/ui/settings/window.rs
 msgid "Play a sound when a paper order is filled."
+msgstr ""
+
+#: src/ui/alert/editor.rs
+msgid "Play a sound when this alert triggers."
 msgstr ""
 
 #: src/ui/settings/window.rs
@@ -15119,6 +15177,12 @@ msgstr ""
 msgid "Read a data source again"
 msgstr ""
 
+#: src/ui/settings/broker_words.rs
+msgid ""
+"Read lets DegenView read balances and orders. Trade lets it place, change and "
+"cancel spot orders. Withdraw is never needed."
+msgstr ""
+
 #: src/pine_studio/ai/tools.rs
 msgid "Read lines {start}–{end}"
 msgstr ""
@@ -15762,6 +15826,10 @@ msgstr ""
 #: src/model/chart/kind.rs
 #: src/ui/pine/report.rs
 msgid "Renko"
+msgstr ""
+
+#: src/ui/alert/editor.rs
+msgid "Repeat"
 msgstr ""
 
 #: src/ui/drawing/content/sheet.rs
@@ -17781,6 +17849,14 @@ msgid "Sign in to ImgBB, or create a free account."
 msgstr ""
 
 #: src/ui/settings/broker_words.rs
+msgid ""
+"Sign in to OKX on the site your account was registered with (okx.com, "
+"app.okx.com for the US and Australia, or my.okx.com for the EEA) and open "
+"Profile > API (Trading > API). Choose the same region below: OKX runs a "
+"separate service for each, and a key works only on its own."
+msgstr ""
+
+#: src/ui/settings/broker_words.rs
 msgid "Sign in to binance.com and open Account > API Management."
 msgstr ""
 
@@ -18019,9 +18095,14 @@ msgstr ""
 msgid "Sort By"
 msgstr ""
 
+#: src/ui/alert/editor.rs
 #: src/ui/alert/pine_editor.rs
 #: src/ui/settings/window.rs
 msgid "Sound"
+msgstr ""
+
+#: src/ui/alert/editor.rs
+msgid "Sound alert"
 msgstr ""
 
 #: src/ui/chart/settings/style.rs
@@ -19796,6 +19877,10 @@ msgstr ""
 msgid "The number of the line the caret is on."
 msgstr ""
 
+#: src/ui/settings/broker_words.rs
+msgid "The one you chose when you created the key"
+msgstr ""
+
 #: src/ui/chart/settings/appearance.rs
 msgid "The order and the separators of a date."
 msgstr ""
@@ -20906,10 +20991,18 @@ msgstr ""
 msgid "Three quarters by"
 msgstr ""
 
+#: src/model/alert/mod.rs
+msgid "Tick"
+msgstr ""
+
 #: src/ui/settings/broker_words.rs
 msgid ""
 "Tick Enable Reading, and Enable Spot & Margin Trading only if you want to "
 "place orders from DegenView."
+msgstr ""
+
+#: src/ui/settings/broker_words.rs
+msgid "Tick Read. Tick Trade only if you want to place orders from DegenView."
 msgstr ""
 
 #: src/ui/settings/broker_words.rs
@@ -21643,6 +21736,13 @@ msgstr ""
 
 #: src/ui/settings/broker_words.rs
 msgid ""
+"Under IP access, link the key to this computer's public IP address. OKX then "
+"refuses the key anywhere else; OKX may also delete a key that has no IP "
+"address after a period of not being used."
+msgstr ""
+
+#: src/ui/settings/broker_words.rs
+msgid ""
 "Under IP address restriction, enter this computer's public IP address. Kraken "
 "then refuses the key anywhere else. Give the key an expiry date if you can."
 msgstr ""
@@ -21661,6 +21761,10 @@ msgstr ""
 
 #: src/ui/settings/data_sources/sheet/mod.rs
 msgid "Unit"
+msgstr ""
+
+#: src/ui/settings/broker_words.rs
+msgid "United States and Australia (app.okx.com)"
 msgstr ""
 
 #: src/ui/settings/data_sources/words.rs
@@ -22077,6 +22181,14 @@ msgstr ""
 msgid "Using {server} from this page"
 msgstr ""
 
+#: src/model/watchlist/text.rs
+msgid "VCI markets are written like FPT or VNINDEX"
+msgstr ""
+
+#: src/model/watchlist/text.rs
+msgid "MOEX markets are written like SBER or GAZP"
+msgstr ""
+
 #: src/ui/settings/graphics.rs
 msgid "VSync"
 msgstr ""
@@ -22201,6 +22313,10 @@ msgstr ""
 
 #: src/ui/workspace/link_charts.rs
 msgid "Vertical scales remain independent."
+msgstr ""
+
+#: src/ui/chart/symbol_picker/mod.rs
+msgid "Vietnam indices"
 msgstr ""
 
 #: src/pine_studio/menu_bar/mod.rs
@@ -22710,6 +22826,10 @@ msgstr ""
 
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Where a message holds its sequence number"
+msgstr ""
+
+#: src/ui/settings/broker_words.rs
+msgid "Where the account was registered"
 msgstr ""
 
 #: src/ui/settings/data_sources/sheet/request.rs
@@ -24645,6 +24765,12 @@ msgid_plural "{count} templates"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/model/alert/mod.rs
+msgid "{count} time"
+msgid_plural "{count} times"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/ui/kit/matching.rs
 #: src/ui/tradingview/choose/mod.rs
 #: src/ui/tradingview/choose/symbols.rs
@@ -25257,11 +25383,13 @@ msgstr ""
 msgid "{name}() · {calls} calls"
 msgstr ""
 
+#: src/ui/kit/card.rs
 #: src/ui/kit/disclosure.rs
 #: src/ui/settings/brokers.rs
 msgid "{name}, collapsed"
 msgstr ""
 
+#: src/ui/kit/card.rs
 #: src/ui/kit/disclosure.rs
 #: src/ui/settings/brokers.rs
 msgid "{name}, expanded"
@@ -25617,6 +25745,10 @@ msgstr ""
 msgid "{skipped} skipped"
 msgstr ""
 
+#: src/ui/alert/editor.rs
+msgid "{sound} · {repeat}"
+msgstr ""
+
 #: src/ui/kit/timeframe_picker/warning.rs
 msgid "{source} can't chart {timeframe}"
 msgstr ""
@@ -25664,6 +25796,10 @@ msgstr ""
 
 #: src/ui/alert/center.rs
 msgid "{symbol} alert: {condition} {target}, {status}"
+msgstr ""
+
+#: src/host/mcp/confirmation.rs
+msgid "{symbol} crosses {price}"
 msgstr ""
 
 #: src/host/mcp/confirmation.rs
@@ -25726,6 +25862,10 @@ msgstr ""
 
 #: src/ui/portfolio/asset_detail.rs
 msgid "{ticker} Transactions"
+msgstr ""
+
+#: src/model/alert/draft/mod.rs
+msgid "{ticker} crosses {price}"
 msgstr ""
 
 #: src/model/alert/draft/mod.rs
