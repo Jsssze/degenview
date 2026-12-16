@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 
 pub mod axis;
 pub mod bar_widths;
+pub mod ease;
 pub use axis::BarAxis;
 pub use bar_widths::BarWidths;
 
@@ -67,6 +68,21 @@ impl PriceRange {
             Self::new(low, high)
         };
         range.is_valid(logarithmic).then_some(range)
+    }
+
+    /// Ease both bounds in the same coordinates the price axis draws in.
+    pub fn interpolate(self, to: Self, progress: f64, logarithmic: bool) -> Self {
+        if self == to || !self.is_valid(logarithmic) || !to.is_valid(logarithmic) {
+            return to;
+        }
+        let (low, high) = self.in_scale_space(logarithmic);
+        let (end_low, end_high) = to.in_scale_space(logarithmic);
+        Self::from_scale_space(
+            low + (end_low - low) * progress,
+            high + (end_high - high) * progress,
+            logarithmic,
+        )
+        .unwrap_or(to)
     }
 
     /// The range moved by `fraction` of its own height (positive moves toward higher prices), in
@@ -219,6 +235,11 @@ impl HorizontalViewport {
     /// Whether the newest bar is held where the right margin puts it.
     pub fn follows_latest(&self) -> bool {
         self.right_offset.abs() < 1e-6
+    }
+
+    /// Puts the newest bar where the right margin puts it, keeping the zoom.
+    pub fn follow_latest(&mut self) {
+        self.right_offset = 0.0;
     }
 
     /// Whether the newest bar's centre is inside the plot, with `reserved` free slots past it.
